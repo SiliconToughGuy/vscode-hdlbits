@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 168" width="760" height="168" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<title>点击活动栏方波图标，在选题目录中选择新手引导</title>
+<rect x="0" y="0" width="760" height="168" rx="12" fill="#191b20" stroke="none" stroke-width="2"/>
+<rect x="14" y="14" width="330" height="140" rx="6" fill="#26282e" stroke="none" stroke-width="2"/>
+<rect x="14" y="14" width="54" height="140" rx="6" fill="#222328" stroke="none" stroke-width="2"/>
+<rect x="20" y="51" width="42" height="42" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
+<path d="M27 78h9V66h10v12h10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="42" fill="#eee" font-size="16" font-weight="600">HDLBits</text>
+<text x="84" y="77" fill="#ddd" font-size="16" font-weight="600">⌄  选题目录</text>
+<rect x="83" y="90" width="247" height="43" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
+<text x="99" y="118" fill="#fff" font-size="18" font-weight="600">？   新手引导</text>
+<path d="M367 83h42m-9 -8l9 8-9 8" fill="none" stroke="#ff925c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="433" y="14" width="313" height="140" rx="6" fill="#26282e" stroke="none" stroke-width="2"/>
+<text x="451" y="42" fill="#ddd" font-size="16" font-weight="400">HDLBits · 新手引导</text>
+<path d="M449 55h277" fill="none" stroke="#444850" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="451" y="91" fill="#fff" font-size="21" font-weight="600">第一次使用 HDLBits</text>
+<text x="451" y="130" fill="#c9cdd5" font-size="17" font-weight="400">1   选择工程目录</text>
+</svg>

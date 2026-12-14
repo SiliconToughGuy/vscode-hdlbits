@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 168" width="760" height="168" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<title>扩展面板的更多操作菜单中选择从 VSIX 安装</title>
+<rect x="0" y="0" width="760" height="168" rx="12" fill="#191b20" stroke="none" stroke-width="2"/>
+<rect x="14" y="14" width="330" height="140" rx="6" fill="#26282e" stroke="none" stroke-width="2"/>
+<rect x="14" y="14" width="54" height="140" rx="6" fill="#222328" stroke="none" stroke-width="2"/>
+<rect x="20" y="51" width="42" height="42" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
+<path d="M29 61h10v10H29z M29 75h10v10H29z M43 75h10v10H43z M43 61l8 -4 4 8-8 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="42" fill="#eee" font-size="16" font-weight="600">扩展</text>
+<rect x="290" y="21" width="42" height="30" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
+<text x="301" y="40" fill="#ff925c" font-size="18" font-weight="400">•••</text>
+<rect x="85" y="62" width="245" height="34" rx="6" fill="#34363c" stroke="none" stroke-width="2"/>
+<text x="96" y="85" fill="#b5bac1" font-size="15" font-weight="400">在应用商店中搜索扩展</text>
+<text x="88" y="130" fill="#ccc" font-size="16" font-weight="400">⌄  已安装</text>
+<path d="M367 83h42m-9 -8l9 8-9 8" fill="none" stroke="#ff925c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="433" y="14" width="313" height="140" rx="6" fill="#2c2e34" stroke="none" stroke-width="2"/>
+<text x="455" y="46" fill="#bbc0ca" font-size="16" font-weight="400">更多操作</text>
+<path d="M447 60h285" fill="none" stroke="#444850" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="446" y="74" width="286" height="48" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
+<text x="465" y="105" fill="#fff" font-size="19" font-weight="600">从 VSIX 安装…</text>
+</svg>
