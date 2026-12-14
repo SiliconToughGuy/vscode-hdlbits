@@ -1,8 +1,8 @@
 {
   "name": "hdlbits-practice",
-  "displayName": "HDLBits 刷题",
+  "displayName": "HDLBits for VS Code",
   "publisher": "local-hdlbits",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -126,5 +126,6 @@
   },
   "scripts": {
     "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js"
-  }
+  },
+  "icon": "icon.png"
 }

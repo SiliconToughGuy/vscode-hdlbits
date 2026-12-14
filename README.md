@@ -1,14 +1,16 @@
 ![HDLBits · 从写代码到复盘，D 触发器与时序波形示意](docs/images/hdlbits.png)
 
-# vscode-hdlbits
+# <img src="icon.png" width="36" alt=""> HDLBits for VS Code
 
-用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.1。
+用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.2。
 
 在 VS Code 里练习 182 道 Verilog 题。左侧读题，右侧写代码，提交后在题面下方查看判题结果和官网返回的波形。通过旭日图查看 34 个知识点的练习进度。
 
 封面中的「AI 复盘」需要自行搭配外部 AI 工具。你可以选取本地 Markdown 记录中的代码和判题结果用于分析。当前版本未内置 AI 服务。
 
-## 使用
+## 安装与使用
+
+![HDLBits for VS Code · 编写，验证，复盘](docs/images/install.png)
 
 1. 在 VS Code 1.96 或更新版本的扩展面板中选择「从 VSIX 安装」，选取构建生成的 hdlbits.vsix。
 2. 从 HDLBits 新手引导选择一个单独的练习工程根目录。请勿选择已有的 drafts 子目录。
