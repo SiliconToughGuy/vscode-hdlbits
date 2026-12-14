@@ -379,6 +379,11 @@ function activate(ctx){
   }}
   for(const [name,fn] of Object.entries(actions))ctx.subscriptions.push(v.commands.registerCommand('hdlbits.'+name,safe(fn)))
   refresh()
+  const passedIcon=()=>new v.ThemeIcon('pass-filled',new v.ThemeColor('testing.iconPassed'))
+  function complete(node){
+    if(!node.children)return passed.has(node.key)
+    return node.children.length>0 && node.children.every(complete)
+  }
   const view=W.createTreeView('hdlbits.tree',{treeDataProvider:{
     onDidChangeTreeData:changed.event,
     getChildren:n=>n?n.children||[]:['guide',...(root?['expand','history',...tree.children]:['setup'])],
@@ -390,11 +395,15 @@ function activate(ctx){
         t.command={command:'hdlbits.'+n,title:t.label}
         return t
       }
-      if(n.children)return new v.TreeItem(n.label,1)
+      if(n.children){
+        const item=new v.TreeItem(n.label,v.TreeItemCollapsibleState.Collapsed)
+        if(complete(n))item.iconPath=passedIcon()
+        return item
+      }
       const t=new v.TreeItem(n.title)
       t.description=n.slug
       t.command={command:'hdlbits.open',title:'打开',arguments:[n.key]}
-      t.iconPath=passed.has(n.key)?new v.ThemeIcon('pass-filled',new v.ThemeColor('testing.iconPassed')):new v.ThemeIcon(failed.has(n.key)?'error':'circle-outline')
+      t.iconPath=passed.has(n.key)?passedIcon():new v.ThemeIcon(failed.has(n.key)?'error':'circle-outline')
       return t
     }
   }})

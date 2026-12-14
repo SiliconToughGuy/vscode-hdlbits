@@ -2,7 +2,7 @@
   "name": "hdlbits-practice",
   "displayName": "HDLBits for VS Code",
   "publisher": "local-hdlbits",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -125,7 +125,7 @@
     "esbuild": "0.28.2"
   },
   "scripts": {
-    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js"
+    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js"
   },
   "icon": "icon.png"
 }

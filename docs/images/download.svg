@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 168" width="760" height="168" font-family="Segoe UI, Microsoft YaHei, sans-serif">
-<title>在 Releases 中展开 Assets，点击 v0.7.2 安装包</title>
+<title>在 Releases 中展开 Assets，点击 v0.7.3 安装包</title>
 <rect x="0" y="0" width="760" height="168" rx="12" fill="#191b20" stroke="none" stroke-width="2"/>
 <text x="26" y="39" fill="#eee" font-size="20" font-weight="600">Releases</text>
-<text x="128" y="39" fill="#a6b1be" font-size="18" font-weight="400">/    v0.7.2</text>
+<text x="128" y="39" fill="#a6b1be" font-size="18" font-weight="400">/    v0.7.3</text>
 <path d="M26 58h708" fill="none" stroke="#393f48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 78l6 6 6-6" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="56" y="87" fill="#eee" font-size="18" font-weight="400">Assets</text>
 <rect x="26" y="99" width="706" height="45" rx="6" fill="#432f26" stroke="#ff925c" stroke-width="2"/>
 <path d="M50 111v16m-6-6 6 6 6-6m-15 8v4h18v-4" fill="none" stroke="#ff925c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="76" y="128" fill="#88cfff" font-size="19" font-weight="600">HDLBits-0.7.2.vsix</text>
+<text x="76" y="128" fill="#88cfff" font-size="19" font-weight="600">HDLBits-0.7.3.vsix</text>
 <text x="592" y="128" fill="#ff925c" font-size="18" font-weight="400">点击下载</text>
 </svg>

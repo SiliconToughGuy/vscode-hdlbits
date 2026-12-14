@@ -1,6 +1,6 @@
 # HDLBits for VS Code
 
-**推荐安装 [HDLBits-0.7.2.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.2/HDLBits-0.7.2.vsix)**
+**推荐安装 [HDLBits-0.7.3.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.3/HDLBits-0.7.3.vsix)**
 
 在 VS Code 扩展面板中点击「…」→「从 VSIX 安装」，选择下载的文件。首次使用请新建练习目录并按引导登录 HDLBits。
 
@@ -8,6 +8,7 @@
 
 | 版本 | 主要改动 |
 | --- | --- |
+| [v0.7.3](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.3) | 章节下所有题目通过后，目录名前显示绿色对号。折叠后仍能查看完成状态，提交或同步后自动刷新。 |
 | v0.7.2 | 更换橙色方波标志和活动栏图标，更新 README 配图，支持从独立仓库构建。 |
 | v0.7.1 | 在题面下预览历史代码，确认后可加载到编辑器。选题和切换下一题默认显示中文。 |
 | v0.7.0 | 同步前预览官网记录，按题选择最近通过或未通过的代码，跳过重复记录并检查账号变化。 |
@@ -22,4 +23,4 @@
 | v0.2.0 | 题面下显示判题阶段、耗时和官网返回文本。增加脚本安装、更新及连接检测。 |
 | v0.1.0 | 首版包含 182 道题、选题目录树、知识验证图、分栏编辑、油猴提交和 Markdown 记录。 |
 
-附件保留历版安装包，方便回退。此发布标签对应 v0.7.2 源码，早期版本仅提供原始 VSIX。
+[v0.7.2 发布页](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.2) 保留 v0.1.0 至 v0.7.2 的安装包，方便回退。

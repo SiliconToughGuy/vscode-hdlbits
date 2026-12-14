@@ -4,7 +4,7 @@
 
 **编写，验证，复盘。**
 
-用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.2。
+用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.3。
 
 在 VS Code 里练习 182 道 Verilog 题。左侧读题，右侧写代码，提交后在题面下方查看判题结果和官网返回的波形。通过旭日图查看 34 个知识点的练习进度。
 
@@ -12,9 +12,9 @@
 
 ## 安装扩展
 
-1. 使用 VS Code 桌面版 1.96 或更新版本。展开 [Releases](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.2) 中的 **Assets**，下载 [HDLBits-0.7.2.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.2/HDLBits-0.7.2.vsix)。
+1. 使用 VS Code 桌面版 1.96 或更新版本。展开 [Releases](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.3) 中的 **Assets**，下载 [HDLBits-0.7.3.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.3/HDLBits-0.7.3.vsix)。
 
-   ![下载示意图，选择 Assets 中的 HDLBits-0.7.2.vsix](docs/images/download.svg)
+   ![下载示意图，选择 Assets 中的 HDLBits-0.7.3.vsix](docs/images/download.svg)
 
 2. 打开「扩展」面板，点击右上角「…」→「从 VSIX 安装」，选择刚下载的文件。
 
@@ -23,6 +23,14 @@
 3. 点击活动栏的方波图标，在 HDLBits 的「选题目录」中点击「新手引导」。
 
    ![启动示意图，点击方波图标和新手引导，进入首次配置页面](docs/images/guide.svg)
+
+## 最近更新
+
+| 版本 | 主要改动 |
+| --- | --- |
+| [v0.7.3](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.3) | 章节下所有题目通过后，目录名前显示绿色对号。折叠后仍能查看完成状态，提交或同步后自动刷新。 |
+
+[查看完整版本记录](CHANGELOG.md)
 
 ## 构建
 
