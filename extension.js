@@ -380,9 +380,37 @@ function activate(ctx){
   for(const [name,fn] of Object.entries(actions))ctx.subscriptions.push(v.commands.registerCommand('hdlbits.'+name,safe(fn)))
   refresh()
   const passedIcon=()=>new v.ThemeIcon('pass-filled',new v.ThemeColor('testing.iconPassed'))
-  function complete(node){
-    if(!node.children)return passed.has(node.key)
-    return node.children.length>0 && node.children.every(complete)
+  function sectionProgress(node,counts={done:0,total:0}){
+    if(node.children){
+      for(const child of node.children)sectionProgress(child,counts)
+    }else{
+      counts.total++
+      if(passed.has(node.key))counts.done++
+    }
+    return counts
+  }
+  const rings=new Map()
+  function ring(percent){
+    if(rings.has(percent))return rings.get(percent)
+    const dir=path.join(ctx.globalStorageUri.fsPath,'section-icons')
+    const icons={}
+    try{
+      fs.mkdirSync(dir,{recursive:true})
+      for(const [theme,track,arc] of [['light','#c6cbd0','#16814b'],['dark','#676d73','#67cf91']]){
+        const file=path.join(dir,theme+'-'+percent+'.svg')
+        const svg='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'+
+          '<g fill="none" stroke-width="2.35" transform="rotate(-90 8 8)">'+
+          '<circle cx="8" cy="8" r="6" stroke="'+track+'"/>'+
+          (percent?'<circle cx="8" cy="8" r="6" pathLength="100" stroke="'+arc+'" stroke-dasharray="'+percent+' 100"/>':'')+
+          '</g></svg>'
+        if(!fs.existsSync(file))fs.writeFileSync(file,svg)
+        icons[theme]=U.file(file)
+      }
+    }catch{
+      return new v.ThemeIcon('circle-outline')
+    }
+    rings.set(percent,icons)
+    return icons
   }
   const view=W.createTreeView('hdlbits.tree',{treeDataProvider:{
     onDidChangeTreeData:changed.event,
@@ -397,7 +425,14 @@ function activate(ctx){
       }
       if(n.children){
         const item=new v.TreeItem(n.label,v.TreeItemCollapsibleState.Collapsed)
-        if(complete(n))item.iconPath=passedIcon()
+        const {done,total}=sectionProgress(n)
+        item.tooltip=n.label+' · 已通过 '+done+' / '+total+' 题'
+        if(total && done===total)item.iconPath=passedIcon()
+        else{
+          const percent=total?Math.min(99,Math.round(100*done/total)):0
+          item.iconPath=ring(percent)
+          item.description=percent+'%'
+        }
         return item
       }
       const t=new v.TreeItem(n.title)

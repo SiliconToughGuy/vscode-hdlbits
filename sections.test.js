@@ -30,10 +30,22 @@ async function test(){
   const checked=n=>tree.getTreeItem(n).iconPath?.id==='pass-filled'
   assert.equal(tree.getTreeItem(basic).collapsibleState,1)
   assert(!checked(basic))
+  const empty=tree.getTreeItem(basic)
+  assert.equal(empty.description,'0%')
+  assert.doesNotMatch(fs.readFileSync(empty.iconPath.light.fsPath,'utf8'),/stroke-dasharray/)
   basic.children.slice(1).forEach(pass)
   pass(intro.children[0])
   await refresh()
   assert(!checked(intro)&&!checked(basic))
+  const partial=tree.getTreeItem(basic)
+  assert.equal(tree.getTreeItem(intro).description,'50%')
+  assert.equal(partial.description,'88%')
+  assert.match(partial.tooltip,/7 \/ 8/)
+  for(const uri of Object.values(partial.iconPath)){
+    assert.match(fs.readFileSync(uri.fsPath,'utf8'),/stroke-dasharray="88 100"/)
+  }
+  const size=require(path.join(entry,'data.json')).questions.filter(q=>q.parts[0]===lang.label).length
+  assert.equal(tree.getTreeItem(lang).description,Math.round(700/size)+'%')
   fs.mkdirSync(path.join(root,'笔记'))
   fs.writeFileSync(path.join(root,'笔记',basic.children[0].key+'.md'),'---\nstatus: success\n---')
   pass(intro.children[1])
