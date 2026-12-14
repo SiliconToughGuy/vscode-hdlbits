@@ -1,6 +1,12 @@
+![HDLBits · 从写代码到复盘，D 触发器与时序波形示意](docs/images/hdlbits.png)
+
 # vscode-hdlbits
 
 用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.1。
+
+在 VS Code 里练习 182 道 Verilog 题。左侧读题，右侧写代码，提交后在题面下方查看判题结果和官网返回的波形。通过旭日图查看 34 个知识点的练习进度。
+
+封面中的「AI 复盘」需要自行搭配外部 AI 工具。你可以选取本地 Markdown 记录中的代码和判题结果用于分析。当前版本未内置 AI 服务。
 
 ## 使用
 
@@ -13,7 +19,7 @@
 
 ## 本地数据
 
-草稿写入工程下的 drafts/<题名>.v，每次提交在 submissions/<题名>/ 下保存 Markdown 记录及可用的波形图片。登录状态保留在 VS Code 扩展的本地存储中。请勿上传练习目录或浏览器配置。
+草稿写入工程下的 `drafts/<题名>.v`，每次提交在 `submissions/<题名>/` 下保存 Markdown 记录及可用的波形图片。登录状态保留在 VS Code 扩展的本地存储中。请勿上传练习目录或浏览器配置。
 
 ## 构建
 
