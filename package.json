@@ -1,0 +1,130 @@
+{
+  "name": "hdlbits-practice",
+  "displayName": "HDLBits 刷题",
+  "publisher": "local-hdlbits",
+  "version": "0.7.1",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onView:hdlbits.tree"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "hdlbits.guide",
+        "title": "新手引导",
+        "category": "HDLBits",
+        "icon": "$(question)"
+      },
+      {
+        "command": "hdlbits.setup",
+        "title": "创建或选择工程目录",
+        "category": "HDLBits",
+        "icon": "$(book)"
+      },
+      {
+        "command": "hdlbits.copy",
+        "title": "复制油猴脚本",
+        "category": "HDLBits",
+        "icon": "$(book)"
+      },
+      {
+        "command": "hdlbits.expand",
+        "title": "展开知识验证图",
+        "category": "HDLBits",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "hdlbits.open",
+        "title": "打开题目",
+        "category": "HDLBits",
+        "icon": "$(book)"
+      },
+      {
+        "command": "hdlbits.submit",
+        "title": "提交到 HDLBits",
+        "category": "HDLBits",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "hdlbits.history",
+        "title": "打开提交记录",
+        "category": "HDLBits",
+        "icon": "$(book)"
+      },
+      {
+        "command": "hdlbits.refresh",
+        "title": "刷新进度",
+        "category": "HDLBits",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hdlbits",
+          "title": "HDLBits",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "hdlbits": [
+        {
+          "id": "hdlbits.tree",
+          "name": "选题目录",
+          "showCollapseAll": true
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "hdlbits.refresh",
+          "when": "view == hdlbits.tree",
+          "group": "navigation"
+        },
+        {
+          "command": "hdlbits.guide",
+          "when": "view == hdlbits.tree",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "hdlbits.expand",
+          "when": "view == hdlbits.tree && viewItem == summary",
+          "group": "inline"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "hdlbits.submit",
+          "when": "resourceExtname == .v && resourceDirname =~ /[\\\\/]drafts$/",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hdlbits.open",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "private": true,
+  "dependencies": {
+    "playwright-core": "1.55.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js"
+  }
+}

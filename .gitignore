@@ -1,0 +1,12 @@
+node_modules/
+*.vsix
+chart.js
+__pycache__/
+.env*
+.vscode/
+.DS_Store
+drafts/
+submissions/
+笔记/
+judge-browser*/
+*.log
