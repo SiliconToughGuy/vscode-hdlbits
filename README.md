@@ -8,11 +8,13 @@
 
 封面中的「AI 复盘」需要自行搭配外部 AI 工具。你可以选取本地 Markdown 记录中的代码和判题结果用于分析。当前版本未内置 AI 服务。
 
+[下载最新 VSIX](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/latest) · [版本记录](CHANGELOG.md)
+
 ## 安装与使用
 
 ![HDLBits for VS Code · 编写，验证，复盘](docs/images/install.png)
 
-1. 在 VS Code 1.96 或更新版本的扩展面板中选择「从 VSIX 安装」，选取构建生成的 hdlbits.vsix。
+1. 在 VS Code 1.96 或更新版本的扩展面板中选择「从 VSIX 安装」，选取从 Releases 下载的 VSIX 或自行构建的 hdlbits.vsix。
 2. 从 HDLBits 新手引导选择一个单独的练习工程根目录。请勿选择已有的 drafts 子目录。
 3. 配置专用浏览器，在弹出的 Edge 或 Chrome 窗口登录 HDLBits。默认模式无需油猴。可预览并按需同步官网保留的最近通过和未通过记录。
 4. 在目录树选题，左侧查看中文题面或英文原题，右侧编辑 Verilog。点击提交后，扩展通过浏览器将代码发送到 HDLBits，题面下方展示结果。官网提供波形时一并显示。
