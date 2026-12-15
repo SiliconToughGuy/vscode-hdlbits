@@ -8,11 +8,29 @@
 
 在 VS Code 里练习 182 道 Verilog 题。左侧读题，右侧写代码，提交后在题面下方查看判题结果和官网返回的波形。通过旭日图查看 34 个知识点的练习进度。
 
-[下载 HDLBits-0.7.8.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.8/HDLBits-0.7.8.vsix) · [版本记录](CHANGELOG.md)
+[从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=SiliconToughGuy.hdlbits-practice) · [下载 HDLBits-0.7.8.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.8/HDLBits-0.7.8.vsix) · [版本记录](CHANGELOG.md)
 
 ## 安装扩展
 
-1. 使用 VS Code 桌面版 1.96 或更新版本。从 [GitHub Releases](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/latest) 的 **Assets** 下载 VSIX。
+使用 VS Code 桌面版 1.96 或更新版本。
+
+### 从扩展商店安装（推荐）
+
+1. 打开 VS Code 的「扩展」面板，搜索 `@id:SiliconToughGuy.hdlbits-practice`。
+2. 找到 **HDLBits for VS Code**，确认发布者为 **SiliconToughGuy**，点击「安装」。
+
+也可以在终端执行以下命令。
+
+```sh
+code --install-extension SiliconToughGuy.hdlbits-practice
+```
+
+GitHub 版沿用 `local-hdlbits.hdlbits-practice`，可直接覆盖安装旧版。商店版使用 `SiliconToughGuy.hdlbits-practice`。请只启用一个版本。切换版本时，先保存草稿并禁用旧版，再选择原工程目录并重新登录。
+
+<details>
+<summary>从 GitHub 下载 VSIX 离线安装（含图示）</summary>
+
+1. 从 [GitHub Releases](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/latest) 的 **Assets** 下载 VSIX。
 
    ![下载示意图，选择 Assets 中的 HDLBits-0.7.8.vsix](docs/images/download.svg)
 
@@ -20,13 +38,13 @@
 
    ![安装示意图，打开扩展面板的更多操作菜单，选择从 VSIX 安装](docs/images/install.svg)
 
-3. 点击活动栏的方波图标，在 HDLBits 的「选题目录」中点击「新手引导」。
-
-   ![启动示意图，点击方波图标和新手引导，进入首次配置页面](docs/images/guide.svg)
-
-GitHub 版沿用 `local-hdlbits.hdlbits-practice`，可直接覆盖安装旧版。商店版使用 `SiliconToughGuy.hdlbits-practice`。请只启用一个版本。切换版本时，先保存草稿并禁用旧版，再选择原工程目录并重新登录。
+</details>
 
 ## 第一次使用
+
+点击活动栏的方波图标，在 HDLBits 的「选题目录」中点击「新手引导」。
+
+![启动示意图，点击方波图标和新手引导，进入首次配置页面](docs/images/guide.svg)
 
 选择练习工程根目录，点击「一键配置」，在专用的 Edge 或 Chrome 窗口登录 HDLBits。默认模式无需油猴。已有工程请选择包含 `drafts` 和 `submissions` 的上级目录。
 
