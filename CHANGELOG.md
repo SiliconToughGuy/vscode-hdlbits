@@ -1,6 +1,6 @@
 # HDLBits for VS Code
 
-**推荐安装 [HDLBits-0.7.5.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.5/HDLBits-0.7.5.vsix)**
+**推荐安装 [HDLBits-0.7.6.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.6/HDLBits-0.7.6.vsix)**
 
 在 VS Code 扩展面板中点击「…」→「从 VSIX 安装」，选择下载的文件。首次使用请新建练习目录并按引导登录 HDLBits。
 
@@ -8,6 +8,7 @@
 
 | 版本 | 主要改动 |
 | --- | --- |
+| [v0.7.6](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.6) | 题面电路图、时序图和判题波形跟随主题切换，原始图片保持不变。 |
 | [v0.7.5](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.5) | 补齐 45 道题的 52 张时序图，支持中文离线显示和点击放大。 |
 | [v0.7.4](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.4) | 未完成的章节显示进度圆环和百分比，悬停可查看通过题数。父目录按全部下级题目统计，全部通过后显示绿色对号。支持深浅色主题。 |
 | [v0.7.3](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.3) | 章节下所有题目通过后，目录名前显示绿色对号。折叠后仍能查看完成状态，提交或同步后自动刷新。 |

@@ -237,6 +237,18 @@ function activate(ctx){
     const next=questions[questions.indexOf(q)+1]
     render(p,`<header><button id="zh" class="active">中文</button><button id="en" disabled>加载原题…</button><button id="site">官网</button><button id="past">历史</button><button id="next" ${next?'':'disabled'}>下一题</button><button id="submit" class="primary">提交</button></header>
       <h1>${esc(q.title)}</h1><small>${q.parts.join(' / ')} · ${q.slug}</small>
+      <svg width="0" height="0" aria-hidden="true" class="diagram-filters">
+        <defs>
+          <filter id="dark-diagram" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+            <feColorMatrix type="matrix" values="0 -.5 -.5 0 1  -.5 0 -.5 0 1  -.5 -.5 0 0 1  0 0 0 1 0"/>
+            <feComponentTransfer>
+              <feFuncR type="gamma" amplitude=".91" exponent=".85" offset="0"/>
+              <feFuncG type="gamma" amplitude=".93" exponent=".85" offset="0"/>
+              <feFuncB type="gamma" amplitude=".97" exponent=".85" offset="0"/>
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
       <article id="local">${q.html}</article><article id="remote" hidden></article>
       <details id="historyBox">
         <summary>历史提交记录 <small id="historyCount"></small></summary>
