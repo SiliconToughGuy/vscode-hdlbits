@@ -96,6 +96,25 @@ function choose(online){
 $('zh').onclick=()=>choose(false)
 $('en').onclick=()=>choose(true)
 for(const action of ['submit','site','history','record','next'])$(action).onclick=()=>api.postMessage({action})
+// Reuse the packaged diagrams in the original order without running page scripts.
+const localWaves=new WeakMap()
+function configureDiagrams(root){
+  const diagrams=$('local').querySelectorAll('.statement-wave')
+  const scripts=Array.from(root.querySelectorAll('script[type="WaveDrom" i]'))
+  if(scripts.length===diagrams.length){
+    scripts.forEach((script,index)=>localWaves.set(script,diagrams[index]))
+  }
+}
+for(const article of [$('local'),$('remote')]){
+  article.addEventListener('click',e=>{
+    const button=e.target.closest('button.statement-wave')
+    if(!button)return
+    const large=button.classList.toggle('large')
+    button.setAttribute('aria-pressed',String(large))
+    button.title=large?'点击缩小':'点击放大'
+    if(!large)button.scrollLeft=0
+  })
+}
 function wave(raw){
   const pre=document.createElement('pre')
   try{
@@ -119,6 +138,7 @@ function wave(raw){
 function clean(n){
   if(n.nodeType===3)return document.createTextNode(n.textContent)
   if(n.nodeType!==1)return ''
+  if(localWaves.has(n))return localWaves.get(n).cloneNode(true)
   const tag=n.localName
   if(tag==='script' && n.type.toLowerCase()==='wavedrom')return wave(n.textContent)
   if(['script','iframe','style','form','button','input','textarea'].includes(tag)||n.style.display==='none')return ''
@@ -142,6 +162,7 @@ window.addEventListener('message',({data})=>{
     const root=template.content.querySelector('#mw-content-text .mw-parser-output')
     const port=root.querySelector('#portlistbox')
     if(!port)throw Error()
+    configureDiagrams(root)
     const nav=root.querySelector('.fa-arrow-left,.fa-arrow-right')
     for(const n of root.children){
       if(n.contains(port))break
