@@ -122,6 +122,10 @@ async function run(){
     assert.equal(await page.isVisible('#remote'),false)
     await page.click('#en')
     assert.equal(await page.isVisible('#remote'),true)
+    const hintPage='<div id="mw-content-text"><div class="mw-parser-output"><div><pre id="portlistbox">module</pre></div><div id="hintbox"><button>Hint...</button><div style="display:none">Use an <code>instance array</code> or generate statement.<script>bad()</script></div></div><div id="submitbox">submit</div></div></div>'
+    await page.evaluate(html=>window.dispatchEvent(new MessageEvent('message',{data:{html}})),hintPage)
+    assert.equal(await page.textContent('#remote'),'moduleHintUse an instance array or generate statement.')
+    assert.equal(await page.locator('#remote button,#remote script').count(),0)
     await page.click('#zh')
     await page.evaluate(()=>{
       window.dispatchEvent(new MessageEvent('message',{data:{entries:[{id:'one',status:'incorrect',code:'module demo; <img> endmodule',source:'本地提交'}]}}))

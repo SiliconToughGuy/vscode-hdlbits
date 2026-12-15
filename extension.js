@@ -56,8 +56,8 @@ function activate(ctx){
     changed.fire()
     chart?.webview.postMessage(progress())
   }
-  function panel(type,title){
-    const p=W.createWebviewPanel('hdlbits.'+type,title,C.One,{enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[ctx.extensionUri]})
+  function panel(type,title,preserveFocus=false){
+    const p=W.createWebviewPanel('hdlbits.'+type,title,preserveFocus?{viewColumn:C.One,preserveFocus:true}:C.One,{enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[ctx.extensionUri]})
     ctx.subscriptions.push(p)
     return p
   }
@@ -221,14 +221,38 @@ function activate(ctx){
       if(m.action==='open')return open(byKey.get(m.key))
     },'graph')
   }
+  let selection=0
+  function matchingDraft(uri){
+    if(!root||uri?.scheme!=='file')return
+    const q=byKey.get(path.basename(uri.fsPath,'.v'))
+    if(q&&path.relative(draft(q),uri.fsPath)==='')return q
+  }
+  function followEditor(editor){
+    if(!editor||editor.viewColumn!==C.Two)return
+    const q=matchingDraft(editor.document.uri)
+    if(!q)return
+    selection++
+    if(page&&current===q){
+      if(!page.visible)page.reveal(C.One,true)
+      return
+    }
+    showProblem(q,true)
+  }
   async function open(q){
     if(!root)return welcome()
     if(!q)return
+    const request=++selection
     const f=draft(q)
     try{fs.writeFileSync(f,q.code,{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
     const doc=await v.workspace.openTextDocument(U.file(f))
+    if(request!==selection||!root||f!==draft(q))return
+    showProblem(q,false)
+    await W.showTextDocument(doc,{viewColumn:C.Two,preview:false})
+  }
+  function showProblem(q,preserveFocus){
+    const f=draft(q)
     const old=page
-    const p=page=panel('problem',q.title)
+    const p=page=panel('problem',q.title,preserveFocus)
     old?.dispose()
     guide?.dispose()
     current=q
@@ -237,6 +261,18 @@ function activate(ctx){
     const next=questions[questions.indexOf(q)+1]
     render(p,`<header><button id="zh" class="active">中文</button><button id="en" disabled>加载原题…</button><button id="site">官网</button><button id="past">历史</button><button id="next" ${next?'':'disabled'}>下一题</button><button id="submit" class="primary">提交</button></header>
       <h1>${esc(q.title)}</h1><small>${q.parts.join(' / ')} · ${q.slug}</small>
+      <svg width="0" height="0" aria-hidden="true" class="diagram-filters">
+        <defs>
+          <filter id="dark-diagram" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+            <feColorMatrix type="matrix" values="0 -.5 -.5 0 1  -.5 0 -.5 0 1  -.5 -.5 0 0 1  0 0 0 1 0"/>
+            <feComponentTransfer>
+              <feFuncR type="gamma" amplitude=".91" exponent=".85" offset="0"/>
+              <feFuncG type="gamma" amplitude=".93" exponent=".85" offset="0"/>
+              <feFuncB type="gamma" amplitude=".97" exponent=".85" offset="0"/>
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
       <article id="local">${q.html}</article><article id="remote" hidden></article>
       <details id="historyBox">
         <summary>历史提交记录 <small id="historyCount"></small></summary>
@@ -289,7 +325,6 @@ function activate(ctx){
         if(page===p)await p.webview.postMessage({html})
       }
     })
-    await W.showTextDocument(doc,{viewColumn:C.Two,preview:true})
   }
   function showHistory(q){
     if(!root)return welcome()
@@ -369,7 +404,13 @@ function activate(ctx){
       throw e
     }finally{busy=false}
   }
-  const actions={guide:welcome,setup,expand,open:key=>open(byKey.get(key)),refresh,history:()=>showHistory(),submit:uri=>{
+  const actions={locate:uri=>{
+    const q=matchingDraft(uri||W.activeTextEditor?.document.uri)
+    if(!q)throw Error('请打开当前 HDLBits 工程 drafts 目录中的题目草稿。')
+    const editor=W.activeTextEditor
+    if(editor?.viewColumn===C.Two&&matchingDraft(editor.document.uri)===q)return followEditor(editor)
+    return open(q)
+  },guide:welcome,setup,expand,open:key=>open(byKey.get(key)),refresh,history:()=>showHistory(),submit:uri=>{
     const target=uri?.fsPath||W.activeTextEditor?.document.uri.fsPath
     if(!current||target!==draft(current))throw Error('请先从 HDLBits 目录选题。')
     return submit(current)
@@ -443,7 +484,9 @@ function activate(ctx){
     }
   }})
   ctx.subscriptions.push(view,changed)
+  ctx.subscriptions.push(W.onDidChangeActiveTextEditor(safe(followEditor)))
   if(!root)welcome()
+  else followEditor(W.activeTextEditor)
 }
 module.exports={activate}
 

@@ -6,7 +6,7 @@ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'hdlbits-tree-')
 let tree,refresh
 const original=Module._load
 const vscode={Uri:{file:fsPath=>({fsPath})},TreeItemCollapsibleState:{Collapsed:1},
-  window:{createTreeView:(id,opts)=>{tree=opts.treeDataProvider}},
+  window:{onDidChangeActiveTextEditor:()=>({}),createTreeView:(id,opts)=>{tree=opts.treeDataProvider}},
   commands:{registerCommand:(id,fn)=>{if(id==='hdlbits.refresh')refresh=fn}},
   EventEmitter:class{fire(){}},
   TreeItem:class{constructor(label,state){this.label=label;this.collapsibleState=state}},

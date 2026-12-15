@@ -59,3 +59,18 @@ button:disabled{opacity:.65;cursor:default}
 #entries button{margin:4px 6px 0 0}
 #entries pre{max-height:48vh;tab-size:4}
 #browser{font:inherit;padding:5px 10px;margin-left:8px;background:var(--vscode-dropdown-background);color:var(--vscode-dropdown-foreground);border:1px solid var(--vscode-dropdown-border,#888);border-radius:4px}
+
+button.statement-wave{display:block;width:100%;padding:8px;background:white;overflow:auto;margin:12px 0;cursor:zoom-in}
+.statement-wave img{display:block;margin:auto;height:auto}
+.statement-wave.large{cursor:zoom-out}
+.statement-wave.large img{max-width:none;width:auto}
+
+/* Keep the PNGs intact. Blend white paper into the editor or the wave panel. */
+.diagram-filters{position:absolute;pointer-events:none}
+body{--diagram-paper:color-mix(in srgb,var(--vscode-editor-background) 96%,var(--vscode-foreground))}
+button.statement-wave,.trace{isolation:isolate;background:var(--diagram-paper);border:1px solid var(--vscode-panel-border,transparent)}
+article img:not([src^="data:image/gif" i],[src$=".gif" i]),.trace img{mix-blend-mode:multiply}
+:is(.vscode-dark,.vscode-high-contrast):not(.vscode-high-contrast-light) :is(article img:not([src^="data:image/gif" i],[src$=".gif" i]),.trace img){
+  filter:url("#dark-diagram");
+  mix-blend-mode:screen;
+}

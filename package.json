@@ -2,7 +2,7 @@
   "name": "hdlbits-practice",
   "displayName": "HDLBits for VS Code",
   "publisher": "local-hdlbits",
-  "version": "0.7.4",
+  "version": "0.7.7",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -62,6 +62,12 @@
         "title": "刷新进度",
         "category": "HDLBits",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "hdlbits.locate",
+        "title": "打开对应题目",
+        "category": "HDLBits",
+        "icon": "$(go-to-file)"
       }
     ],
     "viewsContainers": {
@@ -107,6 +113,11 @@
           "command": "hdlbits.submit",
           "when": "resourceExtname == .v && resourceDirname =~ /[\\\\/]drafts$/",
           "group": "navigation@1"
+        },
+        {
+          "command": "hdlbits.locate",
+          "when": "resourceExtname == .v && resourceDirname =~ /[\\\\/]drafts$/",
+          "group": "navigation@2"
         }
       ],
       "commandPalette": [
@@ -125,7 +136,7 @@
     "esbuild": "0.28.2"
   },
   "scripts": {
-    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js"
+    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js && node statements.test.js && node theme.test.js"
   },
   "icon": "icon.png"
 }
