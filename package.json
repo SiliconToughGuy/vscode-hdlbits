@@ -2,7 +2,7 @@
   "name": "hdlbits-practice",
   "displayName": "HDLBits for VS Code",
   "publisher": "local-hdlbits",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -138,5 +138,17 @@
   "scripts": {
     "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js && node statements.test.js && node theme.test.js"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "description": "在 VS Code 中练习 182 道 HDLBits 题目，支持中英文题面、官网判题、波形查看和历史记录。",
+  "categories": [
+    "Education"
+  ],
+  "homepage": "https://github.com/SiliconToughGuy/vscode-hdlbits",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SiliconToughGuy/vscode-hdlbits.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SiliconToughGuy/vscode-hdlbits/issues"
+  }
 }
