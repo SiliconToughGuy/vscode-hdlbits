@@ -4,11 +4,11 @@
 
 **编写，验证，复盘。**
 
-用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.7.8。
+用于 [HDLBits](https://hdlbits.01xz.net/) 的非官方 VS Code 扩展。当前版本为 0.8.0。
 
 在 VS Code 里练习 182 道 Verilog 题。左侧读题，右侧写代码，提交后在题面下方查看判题结果和官网返回的波形。通过旭日图查看 34 个知识点的练习进度。
 
-[从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=SiliconToughGuy.hdlbits-practice) · [下载 HDLBits-0.7.8.vsix](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/download/v0.7.8/HDLBits-0.7.8.vsix) · [版本记录](CHANGELOG.md)
+[从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=SiliconToughGuy.hdlbits-practice) · [下载已发布的 VSIX](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/latest) · [版本记录](CHANGELOG.md)
 
 ## 安装扩展
 
@@ -32,7 +32,7 @@ GitHub 版沿用 `local-hdlbits.hdlbits-practice`，可直接覆盖安装旧版�
 
 1. 从 [GitHub Releases](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/latest) 的 **Assets** 下载 VSIX。
 
-   ![下载示意图，选择 Assets 中的 HDLBits-0.7.8.vsix](docs/images/download.svg)
+   ![下载示意图，选择 Assets 中的 HDLBits-0.8.0.vsix](docs/images/download.svg)
 
 2. 打开「扩展」面板，点击右上角「…」→「从 VSIX 安装」，选择刚下载的文件。
 
@@ -52,6 +52,22 @@ GitHub 版沿用 `local-hdlbits.hdlbits-practice`，可直接覆盖安装旧版�
 
 [项目主页](https://github.com/SiliconToughGuy/vscode-hdlbits) · [反馈问题](https://github.com/SiliconToughGuy/vscode-hdlbits/issues)
 
+## 标记重点题目
+
+在题面顶部点击「☆ 重点」，或将鼠标移到选题目录中的题目上，点击右侧的空心星。展开「重点题目」即可集中回看，再点一次星标就能取消。标记不影响原有的判题状态和章节进度。
+
+星标按练习工程目录保存在本机 VS Code 中，不会写入练习文件或上传到 HDLBits。切换工程后会显示该工程自己的重点题目。
+
+## 查看练习日历
+
+在选题目录或新手引导页点击「练习日历」。默认显示最近 30 天（含今天），右上角可切换到全年视图。悬停方格查看当天提交次数，点击后查看题目和当天的通过情况，再点题目即可打开题面和草稿。键盘操作可用方向键移动，按回车选中日期。
+
+日历按本机日期统计有提交时间和明确判题结果的记录。重复提交分别计次，统计范围内通过的题目按题号去重。等待判题、结果未知和只有同步时间的官网记录不计入日历。
+
+**补齐官网提交时间**　打开「新手引导」→「预览线上记录」→「只选待补时间」→「同步所选」。油猴模式请先「更新或覆盖旧脚本」。
+
+官网题面的历史菜单每题最多提供最近一次通过和最近一次未通过的时间，更早的尝试无法从总次数还原。插件分别保存原始提交时间和同步时间。再次同步相同的官网记录时，只补齐缺失的提交时间，保留原代码和同步时间。
+
 ## 找回草稿对应的题目
 
 切回右侧的草稿标签，左侧会自动显示对应题面。若题面已关闭，点击编辑器右上角的「打开对应题目」，或在命令面板执行 `HDLBits: 打开对应题目`。联动仅适用于当前练习工程 `drafts` 目录中的题目文件。
@@ -60,6 +76,7 @@ GitHub 版沿用 `local-hdlbits.hdlbits-practice`，可直接覆盖安装旧版�
 
 | 版本 | 主要改动 |
 | --- | --- |
+| v0.8.0 | 新增重点题目列表和练习日历。默认查看最近 30 天，支持按年份回看。同步官网历史时可补齐提交时间。 |
 | [v0.7.8](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.8) | 修复扩展详情页显示“无可用自述文件”的问题。安装包内含 README、配图和完整版本记录，并提供项目主页与反馈入口。 |
 | [v0.7.7](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.7) | 右侧切换草稿时左侧自动跟随，支持手动打开对应题目。英文题面在模块声明下显示官网 Hint。 |
 | [v0.7.6](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.6) | 题面电路图、时序图和判题波形跟随主题切换，原始图片保持不变。 |

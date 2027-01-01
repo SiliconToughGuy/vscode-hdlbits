@@ -6,7 +6,7 @@ const {startJob,verdict,setupBrowser}=require('./bridge')
 const {configure,browserTarget}=require('./configure')
 const {defaultHandler,handlerName}=require('./platform')
 const {configureProfile,submitOnce}=require('./session')
-const {sync,submissions}=require('./history')
+const {sync,submissions,practiceDays}=require('./history')
 const {questions,records,ids}=require('./data.json')
 const byKey=new Map(questions.map(q=>[q.key,q]))
 const W=v.window, C=v.ViewColumn, U=v.Uri
@@ -32,10 +32,24 @@ function activate(ctx){
   const target=(key=selected())=>browserTarget(key,url=>v.env.openExternal(U.parse(url)))
   const modeLabel=()=>mode()==='headless'?'按需启动（无窗口）':'油猴 · '+choices[selected()]
   const connect=(action,source,launch,timeout,signal)=>setupBrowser(action,source,launch,timeout,signal,'v5')
-  let root=ctx.globalState.get('project'),page,guide,chart,current,busy
+  let root=ctx.globalState.get('project'),page,guide,chart,calendar,current,busy
   if(root&&!fs.existsSync(root))root=undefined
   const changed=new v.EventEmitter()
   const reports=new Map()
+  // Keep private review marks out of the user's drafts and submission files.
+  const starKey=()=>'starred.'+(process.platform==='win32'?root.toLowerCase():root)
+  const stars=()=>ctx.globalState.get(starKey(),[])
+  async function setStar(key,enabled){
+    if(!root||!byKey.has(key))return
+    const project=root
+    const keys=new Set(stars())
+    if(enabled)keys.add(key)
+    else keys.delete(key)
+    await ctx.globalState.update(starKey(),[...keys])
+    if(root!==project)return
+    changed.fire()
+    if(current?.key===key)page?.webview.postMessage({starred:stars().includes(key)})
+  }
   function sendHistory(q){
     if(page&&current===q)page.webview.postMessage({entries:submissions(root,q).map(({file,...entry})=>entry)})
   }
@@ -55,6 +69,7 @@ function activate(ctx){
     }
     changed.fire()
     chart?.webview.postMessage(progress())
+    if(calendar)return sendCalendar()
   }
   function panel(type,title,preserveFocus=false){
     const p=W.createWebviewPanel('hdlbits.'+type,title,preserveFocus?{viewColumn:C.One,preserveFocus:true}:C.One,{enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[ctx.extensionUri]})
@@ -92,7 +107,7 @@ function activate(ctx){
         const {summary,counts}=await sync({root,profile,signal,selection,notify,open:mode()==='legacy'?target().launch:null})
         if(ids){
           const detail=counts.errors.length?'。未导入 '+counts.errors.join('、'):''
-          send({syncing:false,syncMessage:'新增 '+counts.saved+' 份，跳过相同代码 '+counts.skipped+' 份，失败 '+counts.errors.length+' 份'+detail,complete:true})
+          send({syncing:false,syncMessage:'新增 '+counts.saved+' 份，补齐提交时间 '+counts.updated+' 份，跳过相同代码 '+counts.skipped+' 份，失败 '+counts.errors.length+' 份'+detail,complete:true})
         }else{
           snapshot={...summary,root,mode:mode(),browser:selected()}
           send({syncing:false,summary,syncMessage:'预览完成，仅在点击「同步所选」后下载代码。'})
@@ -101,7 +116,10 @@ function activate(ctx){
         send({syncing:false,syncMessage:signal.aborted?'已停止。已导入的记录会保留。':e.message})
       }finally{
         configuration=undefined
-        if(ids)refresh()
+        if(ids){
+          refresh()
+          if(page&&current)sendHistory(current)
+        }
       }
     }
     p.onDidDispose(()=>{if(guide===p){guide=undefined;configuration?.abort()}})
@@ -126,13 +144,13 @@ function activate(ctx){
         <button id="tamper">油猴官网</button> <button id="copy">复制脚本</button> <button id="check">检测连接</button> <button id="login">官网登录</button>
       </details>
       <h2 id="syncHeading">3　同步官网历史（可选）</h2>
-      <p>登录后预览官网记录。每题最多可导入最近一次通过和最近一次未通过的代码。不会覆盖草稿或已有记录。</p>
+      <p>每题最多导入最近一次通过和最近一次未通过的代码及官网提交时间。重新勾选已导入的记录，可为相同代码补齐缺失时间。草稿和已有代码保持不变。</p>
       <button id="preview">预览线上记录</button> <button id="skip">跳过同步</button> <button id="cancelSync" hidden>停止</button>
       <p id="syncMessage" role="status"></p>
       <section id="syncList" hidden>
         <b id="summary"></b>
-        <p><button id="allRows">全选</button> <button id="successRows">只选通过</button> <button id="failedRows">只选未通过</button> <button id="missingRows">只选本地缺少</button> <button id="noneRows">清空</button></p>
-        <small>同一道题可以同时有通过和未通过记录。同步时按题号、结果和代码内容去重，保存同步时间，不补造历史波形。</small>
+        <p><button id="allRows">全选</button> <button id="successRows">只选通过</button> <button id="failedRows">只选未通过</button> <button id="missingRows">只选本地缺少</button> <button id="timeRows">只选待补时间</button> <button id="noneRows">清空</button></p>
+        <small>按题号、结果和代码内容去重。若官网代码已变，会另存为新记录。无法确认提交时间时只保留同步时间，不计入日历。使用油猴时请先更新脚本。</small>
         <div class="scrollRows"><table><thead><tr><th>选择</th><th>题目</th><th>结果</th><th>官网次数</th><th>本地同类</th></tr></thead><tbody id="onlineRows"></tbody></table></div>
         <p><button class="primary" id="importRows">同步所选</button></p>
       </section>
@@ -140,7 +158,8 @@ function activate(ctx){
       <p>以 wire 为例。每次提交单独保存一份 Markdown，包含提交时间、代码和判题结果。未收到结果时标记为 unknown。</p>
       <pre>${esc(path.join(root||'工程目录','drafts','wire.v'))}</pre>
       <pre>${esc(path.join(root||'工程目录','submissions','wire','时间-编号-结果.md'))}</pre>
-      <button id="start" class="primary">开始选题</button> <button id="history">打开记录目录</button>`,'guide.js',async({action,choice,ids})=>{
+      <p>点击题目旁的 ☆ 可将它加入「重点题目」。在「练习日历」中点击日期，可以回看当天练过的题目。</p>
+      <button id="start" class="primary">开始选题</button> <button id="calendar">练习日历</button> <button id="history">打开记录目录</button>`,'guide.js',async({action,choice,ids})=>{
         if(guide!==p)return
         if(action==='preview')return historySync()
         if(action==='importRows'&&Array.isArray(ids))return historySync(ids)
@@ -196,6 +215,7 @@ function activate(ctx){
         }
         if(action==='login')return target().launch('https://hdlbits.01xz.net/wiki/Special:VlgLogin')
         if(action==='start'&&root){p.dispose();return v.commands.executeCommand('hdlbits.tree.focus')}
+        if(action==='calendar')return root?showCalendar():setup()
         if(action==='start'||action==='setup'||(action==='history'&&!root))return setup()
         if(['copy','history'].includes(action))return v.commands.executeCommand('hdlbits.'+action)
       })
@@ -209,7 +229,7 @@ function activate(ctx){
     root=next
     await ctx.globalState.update('project',root)
     reports.clear()
-    current=undefined;page?.dispose();refresh();welcome()
+    current=undefined;page?.dispose();calendar?.dispose();refresh();welcome()
   }
   function expand(){
     if(!root)return welcome()
@@ -220,6 +240,56 @@ function activate(ctx){
       if(m.action==='ready')return p.webview.postMessage({records,ids,...progress()})
       if(m.action==='open')return open(byKey.get(m.key))
     },'graph')
+  }
+  let calendarRequest=0
+  async function sendCalendar(){
+    const p=calendar,request=++calendarRequest
+    try{
+      const days=await practiceDays(root)
+      if(calendar===p&&request===calendarRequest)await p.webview.postMessage({days})
+    }catch{
+      if(calendar===p&&request===calendarRequest)await p.webview.postMessage({error:'无法读取练习记录，请检查工程目录后刷新进度。'})
+    }
+  }
+  function showCalendar(){
+    if(!root)return welcome()
+    if(calendar){
+      calendar.reveal(C.One)
+      return sendCalendar()
+    }
+    const p=calendar=panel('calendar','HDLBits · 练习日历')
+    p.onDidDispose(()=>{if(calendar===p)calendar=undefined})
+    render(p,`<div class="line">
+        <h1>练习日历</h1>
+        <select id="period" aria-label="统计时间范围"><option value="recent">最近 30 天</option></select>
+      </div>
+      <p id="calendarStatus" role="status">正在读取练习记录…</p>
+      <section id="activity" hidden>
+        <div class="metrics">
+          <span>提交 <b id="attempts"></b> 次</span>
+          <span>练习 <b id="activeDays"></b> 天</span>
+          <span>通过 <b id="solved"></b> 题</span>
+        </div>
+        <div class="heatmap">
+          <div class="calendar-scroll">
+            <div class="weekday" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+            <div id="weeks" role="group" aria-label="每日提交次数，使用方向键切换日期，回车查看题目"></div>
+          </div>
+          <div class="line calendar-key">
+            <small id="dayHint"></small>
+            <small class="scale" aria-label="颜色由浅到深分别为零次、一次、两至三次、四至六次、七次及以上">少<i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i>多</small>
+          </div>
+        </div>
+        <div>
+          <div class="line daily-heading" aria-live="polite"><h2 id="date"></h2><small id="dayTotal"></small></div>
+          <div id="daily"></div>
+        </div>
+      </section>
+      <p><small>按本机日期统计有明确判题结果的提交，同一题可多次计入。仅有同步时间的官网记录不计入日历。</small></p>`,'calendar.js',m=>{
+      if(calendar!==p)return
+      if(m.action==='ready')return sendCalendar()
+      if(m.action==='open')return open(byKey.get(m.key))
+    },'calendar')
   }
   let selection=0
   function matchingDraft(uri){
@@ -259,7 +329,7 @@ function activate(ctx){
     p.onDidDispose(()=>{if(page===p)page=undefined})
     const url='https://hdlbits.01xz.net/wiki/'+q.slug
     const next=questions[questions.indexOf(q)+1]
-    render(p,`<header><button id="zh" class="active">中文</button><button id="en" disabled>加载原题…</button><button id="site">官网</button><button id="past">历史</button><button id="next" ${next?'':'disabled'}>下一题</button><button id="submit" class="primary">提交</button></header>
+    render(p,`<header><button id="zh" class="active">中文</button><button id="en" disabled>加载原题…</button><button id="site">官网</button><button id="past">历史</button><button id="star" aria-pressed="${stars().includes(q.key)}" title="标记或取消重点">重点</button><button id="next" ${next?'':'disabled'}>下一题</button><button id="submit" class="primary">提交</button></header>
       <h1>${esc(q.title)}</h1><small>${q.parts.join(' / ')} · ${q.slug}</small>
       <svg width="0" height="0" aria-hidden="true" class="diagram-filters">
         <defs>
@@ -289,6 +359,7 @@ function activate(ctx){
       </section>`,'problem.js',async m=>{
       if(page!==p)return
       if(m.action==='next'&&next)return open(next)
+      if(m.action==='star')return setStar(q.key,!stars().includes(q.key))
       if(m.action==='list')return sendHistory(q)
       if(m.action==='load'||m.action==='markdown'){
         const entry=submissions(root,q).find(item=>item.id===m.id)
@@ -404,20 +475,27 @@ function activate(ctx){
       throw e
     }finally{busy=false}
   }
-  const actions={locate:uri=>{
+  function locate(uri){
     const q=matchingDraft(uri||W.activeTextEditor?.document.uri)
     if(!q)throw Error('请打开当前 HDLBits 工程 drafts 目录中的题目草稿。')
     const editor=W.activeTextEditor
     if(editor?.viewColumn===C.Two&&matchingDraft(editor.document.uri)===q)return followEditor(editor)
     return open(q)
-  },guide:welcome,setup,expand,open:key=>open(byKey.get(key)),refresh,history:()=>showHistory(),submit:uri=>{
-    const target=uri?.fsPath||W.activeTextEditor?.document.uri.fsPath
-    if(!current||target!==draft(current))throw Error('请先从 HDLBits 目录选题。')
-    return submit(current)
-  },copy:async()=>{
-    await v.env.clipboard.writeText(fs.readFileSync(path.join(__dirname,'hdlbits.user.js'),'utf8'))
-    W.showInformationMessage('已复制，请粘贴到油猴的新脚本并保存。')
-  }}
+  }
+  const actions={
+    guide:welcome,setup,expand,calendar:showCalendar,locate,refresh,
+    open:key=>open(byKey.get(key)),history:()=>showHistory(),
+    star:item=>setStar(item?.key,true),unstar:item=>setStar(item?.key,false),
+    submit:uri=>{
+      const target=uri?.fsPath||W.activeTextEditor?.document.uri.fsPath
+      if(!current||target!==draft(current))throw Error('请先从 HDLBits 目录选题。')
+      return submit(current)
+    },
+    copy:async()=>{
+      await v.env.clipboard.writeText(fs.readFileSync(path.join(__dirname,'hdlbits.user.js'),'utf8'))
+      W.showInformationMessage('已复制，请粘贴到油猴的新脚本并保存。')
+    }
+  }
   for(const [name,fn] of Object.entries(actions))ctx.subscriptions.push(v.commands.registerCommand('hdlbits.'+name,safe(fn)))
   refresh()
   const passedIcon=()=>new v.ThemeIcon('pass-filled',new v.ThemeColor('testing.iconPassed'))
@@ -455,12 +533,26 @@ function activate(ctx){
   }
   const view=W.createTreeView('hdlbits.tree',{treeDataProvider:{
     onDidChangeTreeData:changed.event,
-    getChildren:n=>n?n.children||[]:['guide',...(root?['expand','history',...tree.children]:['setup'])],
+    getChildren(n){
+      if(!n)return ['guide',...(root?['expand','calendar','history','starred',...tree.children]:['setup'])]
+      if(n!=='starred')return n.children||[]
+      // VS Code needs distinct tree elements for the same problem in two branches.
+      const items=stars().filter(key=>byKey.has(key)).map(key=>({key,fromStars:true}))
+      return items.length?items:['emptyStars']
+    },
     getTreeItem(n){
+      if(n==='starred'){
+        const item=new v.TreeItem('重点题目',v.TreeItemCollapsibleState.Collapsed)
+        item.iconPath=new v.ThemeIcon('star-full')
+        item.description=stars().length+' 题'
+        item.tooltip='本机标记的重点题目，仅当前练习工程可见'
+        return item
+      }
+      if(n==='emptyStars')return new v.TreeItem('点击题目旁的 ☆ 标记重点')
       if(typeof n==='string'){
-        const t=new v.TreeItem({guide:'新手引导',setup:'选择工程目录',expand:'知识验证图',history:'提交记录'}[n])
+        const t=new v.TreeItem({guide:'新手引导',setup:'选择工程目录',expand:'知识验证图',calendar:'练习日历',history:'提交记录'}[n])
         if(n==='expand'){t.contextValue='summary';t.description=passed.size+' / 182'}
-        t.iconPath=new v.ThemeIcon({guide:'question',setup:'folder-opened',expand:'graph',history:'history'}[n])
+        t.iconPath=new v.ThemeIcon({guide:'question',setup:'folder-opened',expand:'graph',calendar:'calendar',history:'history'}[n])
         t.command={command:'hdlbits.'+n,title:t.label}
         return t
       }
@@ -476,8 +568,12 @@ function activate(ctx){
         }
         return item
       }
-      const t=new v.TreeItem(n.title)
-      t.description=n.slug
+      const q=byKey.get(n.key)
+      const marked=stars().includes(n.key)
+      const t=new v.TreeItem((marked&&!n.fromStars?'★ ':'')+q.title)
+      t.id=(n.fromStars?'starred:':'problem:')+n.key
+      t.contextValue=marked?'starredProblem':'problem'
+      t.description=q.slug
       t.command={command:'hdlbits.open',title:'打开',arguments:[n.key]}
       t.iconPath=passed.has(n.key)?passedIcon():new v.ThemeIcon(failed.has(n.key)?'error':'circle-outline')
       return t

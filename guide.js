@@ -21,6 +21,7 @@ function renderRows({account,rows}){
     check.value=r.id
     check.dataset.kind=r.kind
     check.dataset.local=String(r.local)
+    check.dataset.needsTime=String(r.needsTime)
     check.setAttribute('aria-label',r.title+(r.kind==='success'?' 通过':' 未通过'))
     tr.insertCell().append(check)
     tr.insertCell().textContent=r.title+' · '+r.slug
@@ -28,7 +29,7 @@ function renderRows({account,rows}){
     status.textContent=r.kind==='success'?'通过':'未通过'
     status.className=r.kind==='success'?'passed':'failed'
     tr.insertCell().textContent=r.attempts
-    tr.insertCell().textContent=r.local?'已有':'暂无'
+    tr.insertCell().textContent=r.needsTime?'待补时间':r.local?'已有':'暂无'
     check.onchange=updateCount
   }
   $('syncList').hidden=false
@@ -42,8 +43,9 @@ document.onclick=e=>{
   const button=e.target.closest('button')
   if(!button||button.disabled)return
   const action=button.id
-  if(['allRows','successRows','failedRows','missingRows','noneRows'].includes(action)){
-    for(const box of boxes())box.checked=action==='allRows'||action===box.dataset.kind+'Rows'||(action==='missingRows'&&box.dataset.local==='false')
+  if(['allRows','successRows','failedRows','missingRows','timeRows','noneRows'].includes(action)){
+    for(const box of boxes())box.checked=action==='allRows'||action===box.dataset.kind+'Rows'||
+      (action==='missingRows'&&box.dataset.local==='false')||(action==='timeRows'&&box.dataset.needsTime==='true')
     return updateCount()
   }
   if(action==='skip'){

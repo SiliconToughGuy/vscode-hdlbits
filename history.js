@@ -7,6 +7,7 @@ const {launch,openQuestion}=require('./session')
 const {onlineHistory}=require('./hdlbits.user.js')
 const {questions}=require('./data.json')
 const bySlug=new Map(questions.map(q=>[q.slug,q]))
+const judged=new Set(['success','failed','incorrect','compile_error','simulation_error'])
 const hash=code=>createHash('sha256').update(code.replace(/\r\n?/g,'\n').trim()).digest('hex')
 function files(root,q){
   const dir=path.join(root,'submissions',q.key)
@@ -15,29 +16,61 @@ function files(root,q){
   if(fs.existsSync(old))paths.push(old)
   return paths
 }
+function metadata(raw){
+  const meta=raw.split('---',2)[1]||''
+  const status=/^status:\s*["']?([\w-]+)/m.exec(meta)?.[1]||'unknown'
+  const submitted=Date.parse(/^submitted_at:[ \t]*["']?([^"'\r\n]+)/m.exec(meta)?.[1])||0
+  const synced=Date.parse(/^synced_at:[ \t]*["']?([^"'\r\n]+)/m.exec(meta)?.[1])||0
+  return {status,submitted,synced}
+}
+async function practiceDays(root){
+  const days={}
+  // The generated front matter is short. Never load code blocks or judge logs in full.
+  const buffer=Buffer.alloc(1024)
+  for(const q of questions){
+    const totals=new Map()
+    for(const file of files(root,q)){
+      let handle
+      try{
+        handle=await fs.promises.open(file,'r')
+        const {bytesRead}=await handle.read(buffer)
+        const {status,submitted}=metadata(buffer.toString('utf8',0,bytesRead))
+        if(!submitted||!judged.has(status))continue
+        const date=new Date(submitted)
+        const day=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
+        if(!totals.has(day))totals.set(day,{key:q.key,title:q.title,slug:q.slug,count:0,passed:false})
+        const item=totals.get(day)
+        item.count++
+        if(status==='success')item.passed=true
+      }catch(e){
+        if(e.code!=='ENOENT')throw e // A pending submission may have just been renamed.
+      }finally{await handle?.close()}
+    }
+    for(const [day,item] of totals)(days[day]??=[]).push(item)
+  }
+  return days
+}
 function submissions(root,q){
   const entries=[]
   for(const file of files(root,q)){
     let raw
     try{raw=fs.readFileSync(file,'utf8')}catch{continue}
-    const meta=raw.split('---')[1]||''
-    const status=/^status:\s*["']?([\w-]+)/m.exec(meta)?.[1]||'unknown'
+    const {status,submitted,synced}=metadata(raw)
     const code=/^(`{3,})(?:verilog|systemverilog|sv|v)[ \t]*\r?\n([\s\S]*?)^\1[ \t]*\r?$/mi.exec(raw)?.[2]?.replace(/\r?\n$/,'')
     if(code===undefined)continue
-    const date=/^(submitted_at|synced_at):[ \t]*["']?([^"'\r\n]+)/m.exec(meta)
-    const time=Date.parse(date?.[2])||0
-    const source=date?.[1]==='synced_at'?'官网同步':path.dirname(file)===path.join(root,'笔记')?'笔记':'本地提交'
-    entries.push({id:hash(file+'\n'+raw),file,status,code,time,source})
+    const source=synced?'官网同步':path.dirname(file)===path.join(root,'笔记')?'笔记':'本地提交'
+    entries.push({id:hash(file+'\n'+raw),file,status,code,time:submitted||synced,submitted,synced,source})
   }
   return entries.sort((a,b)=>b.time-a.time)
 }
 function localRecords(root,q){
-  const keys=new Set()
-  for(const {code,status} of submissions(root,q)){
-    if(['success','failed','incorrect','compile_error','simulation_error'].includes(status)&&code)
-      keys.add((status==='success'?'success':'failed')+'-'+hash(code))
+  const records=new Map()
+  for(const record of submissions(root,q)){
+    const {code,status}=record
+    if(judged.has(status)&&code)
+      records.set((status==='success'?'success':'failed')+'-'+hash(code),record)
   }
-  return keys
+  return records
 }
 function preview(root,stats){
   if(typeof stats.account!=='string'||!stats.account||!Array.isArray(stats.rows))throw Error('官网账号或统计表无效。')
@@ -48,7 +81,9 @@ function preview(root,stats){
     const local=localRecords(root,q)
     for(const kind of ['success','failed']){
       if(!Number.isSafeInteger(row[kind])||row[kind]<1)continue
-      rows.push({id:q.key+'-'+kind,slug:q.slug,kind,title:q.title,attempts:row[kind],local:[...local].some(k=>k.startsWith(kind+'-'))})
+      const matches=[...local].filter(([key])=>key.startsWith(kind+'-'))
+      rows.push({id:q.key+'-'+kind,slug:q.slug,kind,title:q.title,attempts:row[kind],local:matches.length>0,
+        needsTime:matches.some(([,record])=>record.synced&&!record.submitted)})
     }
   }
   return {account:stats.account,rows}
@@ -58,13 +93,27 @@ function saveRecord(root,job,result){
   const code=result.code
   if(!q||typeof code!=='string'||!code.trim()||code.length>1000000)throw Error('无可用代码')
   const digest=hash(code)
-  if(localRecords(root,q).has(job.kind+'-'+digest))return 'skipped'
   const dir=path.join(root,'submissions',q.key)
-  fs.mkdirSync(dir,{recursive:true})
   const file=path.join(dir,'online-'+digest.slice(0,24)+'-'+job.kind+'.md')
+  const seconds=result.times?.[job.kind]
+  const submitted=Number.isSafeInteger(seconds)&&seconds>=1000000000&&seconds*1000<=Date.now()?seconds*1000:0
+  const stamp=submitted?'submitted_at: '+new Date(submitted).toISOString():''
+  const existing=localRecords(root,q).get(job.kind+'-'+digest)
+  if(existing){
+    // Only enrich the original matching import. A later resubmission cannot date an older copy.
+    if(!submitted||existing.file!==file||existing.submitted||!existing.synced||submitted>existing.synced)return 'skipped'
+    const raw=fs.readFileSync(file,'utf8')
+    if(hash(file+'\n'+raw)!==existing.id||/^submitted_at:/m.test(raw.split('---',2)[1]))return 'skipped'
+    const updated=raw.replace(/^synced_at:/m,stamp+(raw.includes('\r\n')?'\r\n':'\n')+'synced_at:')
+    const temp=file+'.'+randomBytes(6).toString('hex')+'.tmp'
+    fs.writeFileSync(temp,updated,{flag:'wx'})
+    fs.renameSync(temp,file)
+    return 'updated'
+  }
+  fs.mkdirSync(dir,{recursive:true})
   const fence='`'.repeat(Math.max(2,...(code.match(/`+/g)||[]).map(x=>x.length))+1)
   const md=['---','problem: '+q.slug,'status: '+job.kind,'source: https://hdlbits.01xz.net/wiki/'+q.slug,
-    'synced_at: '+new Date().toISOString(),'---','','# '+q.title,'',
+    ...(stamp?[stamp]:[]),'synced_at: '+new Date().toISOString(),'---','','# '+q.title,'',
     job.kind==='success'?'官网最近一次通过的提交。':'官网最近一次未通过的提交，具体错误类型未知。',
     '','## 代码','',fence+'verilog',code,fence,''].join('\n')
   try{fs.writeFileSync(file,md,{flag:'wx'})}catch(e){if(e.code==='EEXIST')return 'skipped';throw e}
@@ -112,7 +161,7 @@ function legacyTransport(open,signal,exchange,importing){
 }
 async function sync({root,profile,signal,selection,notify,open,start=launch}){
   const jobs=selection?.rows||[]
-  const counts={saved:0,skipped:0,errors:[]}
+  const counts={saved:0,updated:0,skipped:0,errors:[]}
   let index=0,summary
   async function exchange(input){
     signal.throwIfAborted()
@@ -127,7 +176,9 @@ async function sync({root,profile,signal,selection,notify,open,start=launch}){
     if(index===jobs.length)return {done:true}
     if(index)await wait(300,undefined,{signal})
     notify('正在读取 '+(index+1)+' / '+jobs.length+' · '+jobs[index].slug)
-    return {slug:jobs[index].slug,kind:jobs[index].kind}
+    const {slug,kind}=jobs[index]
+    // Success and non-success for a question share the same timestamp menu.
+    return {slug,kind,times:jobs[index-1]?.slug===slug?input.times:undefined}
   }
   signal.throwIfAborted()
   if(open)await legacyTransport(open,signal,exchange,!!selection)
@@ -151,4 +202,4 @@ async function sync({root,profile,signal,selection,notify,open,start=launch}){
   }
   return {summary,counts}
 }
-module.exports={sync,preview,saveRecord,submissions}
+module.exports={sync,preview,saveRecord,submissions,practiceDays}

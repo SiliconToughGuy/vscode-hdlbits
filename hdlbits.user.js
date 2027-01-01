@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HDLBits · VS Code 提交助手
 // @namespace    local-hdlbits
-// @version      0.7.0
+// @version      0.7.1
 // @downloadURL  none
 // @updateURL    none
 // @match        https://hdlbits.01xz.net/wiki/*
@@ -102,10 +102,29 @@ async function onlineHistory(job){
   }
   const {slug,kind}=job
   if(!/^[a-z0-9_/]+$/.test(slug)||!['success','failed'].includes(kind))throw Error('历史记录请求无效')
+  // The site's previous-submission menu uses [slot, label, Unix seconds].
+  // Read the two known slots as data without executing fetched page scripts.
+  const times=job.times||{}
+  if(!job.times){
+    try{
+      const html=await (await read('/wiki/'+slug)).text()
+      const page=new DOMParser().parseFromString(html,'text/html')
+      if(page.querySelector('#codeform input[name="tc"]')?.value===slug){
+        const script=Array.from(page.scripts).find(s=>s.textContent.includes('uiload_select'))
+        const rows=/\[\s*['"]?([01])['"]?\s*,\s*['"]Last (non-)?success['"]\s*,\s*['"]?(\d{10})['"]?\s*\]/gi
+        for(const [,id,nonSuccess,seconds] of (script?.textContent||'').matchAll(rows)){
+          if(id===(nonSuccess?'1':'0'))times[nonSuccess?'failed':'success']=Number(seconds)
+        }
+      }
+    }catch(e){
+      if(/HTTP (401|403|429)/.test(e.message))throw e
+      // A missing date must not prevent importing the code.
+    }
+  }
   const slot=kind==='success'?'0':'1'
   const obj=await (await read('/load.php',{method:'POST',body:new URLSearchParams({tc:slug,name:slot})})).json()
   if(obj.status!==2||typeof obj.data!=='string'||!obj.data.trim())throw Error('官网没有返回这份代码')
-  return {code:obj.data}
+  return {code:obj.data,times}
 }
 
 if(typeof window==='undefined'&&typeof module!=='undefined'){

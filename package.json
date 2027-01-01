@@ -2,7 +2,7 @@
   "name": "hdlbits-practice",
   "displayName": "HDLBits for VS Code",
   "publisher": "local-hdlbits",
-  "version": "0.7.8",
+  "version": "0.8.0",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -40,10 +40,28 @@
         "icon": "$(screen-full)"
       },
       {
+        "command": "hdlbits.calendar",
+        "title": "练习日历",
+        "category": "HDLBits",
+        "icon": "$(calendar)"
+      },
+      {
         "command": "hdlbits.open",
         "title": "打开题目",
         "category": "HDLBits",
         "icon": "$(book)"
+      },
+      {
+        "command": "hdlbits.star",
+        "title": "标记重点",
+        "category": "HDLBits",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "hdlbits.unstar",
+        "title": "取消重点",
+        "category": "HDLBits",
+        "icon": "$(star-full)"
       },
       {
         "command": "hdlbits.submit",
@@ -103,6 +121,16 @@
       ],
       "view/item/context": [
         {
+          "command": "hdlbits.star",
+          "when": "view == hdlbits.tree && viewItem == problem",
+          "group": "inline"
+        },
+        {
+          "command": "hdlbits.unstar",
+          "when": "view == hdlbits.tree && viewItem == starredProblem",
+          "group": "inline"
+        },
+        {
           "command": "hdlbits.expand",
           "when": "view == hdlbits.tree && viewItem == summary",
           "group": "inline"
@@ -122,6 +150,14 @@
       ],
       "commandPalette": [
         {
+          "command": "hdlbits.star",
+          "when": "false"
+        },
+        {
+          "command": "hdlbits.unstar",
+          "when": "false"
+        },
+        {
           "command": "hdlbits.open",
           "when": "false"
         }
@@ -136,7 +172,7 @@
     "esbuild": "0.28.2"
   },
   "scripts": {
-    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js && node statements.test.js && node theme.test.js"
+    "test": "node test.js && node history.test.js && node restore.test.js && node platform.test.js && node background.test.js && node sections.test.js && node statements.test.js && node theme.test.js && node practice.test.js"
   },
   "icon": "icon.png",
   "description": "在 VS Code 中练习 182 道 HDLBits 题目，支持中英文题面、官网判题、波形查看和历史记录。",

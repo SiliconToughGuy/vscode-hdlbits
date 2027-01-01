@@ -8,6 +8,7 @@
 
 | 版本 | 主要改动 |
 | --- | --- |
+| v0.8.0 | 支持在目录或题面标记重点，按工程集中回看。练习日历默认统计最近 30 天（含今天），可切换年份并从日期打开题目。同步官网记录时可补齐最近一次通过和未通过的提交时间。 |
 | [v0.7.8](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.8) | 修复扩展详情页显示“无可用自述文件”的问题。安装包内含 README、配图和完整版本记录，并提供项目主页与反馈入口。 |
 | [v0.7.7](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.7) | 右侧切换草稿时左侧自动跟随，支持手动打开对应题目。英文题面在模块声明下显示官网 Hint。 |
 | [v0.7.6](https://github.com/SiliconToughGuy/vscode-hdlbits/releases/tag/v0.7.6) | 题面电路图、时序图和判题波形跟随主题切换，原始图片保持不变。 |

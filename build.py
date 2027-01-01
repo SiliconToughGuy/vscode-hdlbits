@@ -19,7 +19,7 @@ with zipfile.ZipFile(here/'hdlbits.vsix','w',zipfile.ZIP_DEFLATED) as z:
     z.write(here/'CHANGELOG.md','extension/changelog.md')
     manifest={k:v for k,v in pkg.items() if k not in ('scripts','devDependencies','private')}
     z.writestr('extension/package.json',json.dumps(manifest,ensure_ascii=False,indent=2))
-    for name in 'icon.png icon.svg extension.js history.js guide.js platform.js session.js configure.js bridge.js hdlbits.user.js data.json chart.js problem.js style.css'.split():
+    for name in 'icon.png icon.svg extension.js history.js guide.js calendar.js platform.js session.js configure.js bridge.js hdlbits.user.js data.json chart.js problem.js style.css'.split():
         z.write(here/name,'extension/'+name)
     runtime=here/'node_modules/playwright-core'
     for item in sorted(runtime.rglob('*')):

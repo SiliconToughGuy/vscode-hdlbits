@@ -67,7 +67,8 @@ function showHistory(entries){
     badge.className=entry.status==='success'?'passed':['unknown','pending'].includes(entry.status)?'':'failed'
     badge.textContent=labels[entry.status]||({failed:'未通过',pending:'等待结果'})[entry.status]||'未知'
     const stamp=entry.time?new Date(entry.time).toLocaleString('zh-CN',{hour12:false}):'时间未知'
-    summary.append(badge,' · '+stamp+' · '+entry.source)
+    const when=entry.synced&&!entry.submitted?'提交时间未知 · 官网同步于 '+stamp:stamp+' · '+entry.source
+    summary.append(badge,' · '+when)
     const controls=document.createElement('div')
     for(const [action,text] of [['load','加载到右侧编辑器'],['markdown','查看完整记录']]){
       const b=document.createElement('button')
@@ -95,7 +96,7 @@ function choose(online){
 }
 $('zh').onclick=()=>choose(false)
 $('en').onclick=()=>choose(true)
-for(const action of ['submit','site','history','record','next'])$(action).onclick=()=>api.postMessage({action})
+for(const action of ['submit','site','history','record','next','star'])$(action).onclick=()=>api.postMessage({action})
 // Reuse the packaged diagrams in the original order without running page scripts.
 const localWaves=new WeakMap()
 function configureDiagrams(root){
@@ -154,6 +155,7 @@ function clean(n){
   return el
 }
 window.addEventListener('message',({data})=>{
+  if(typeof data.starred==='boolean')return $('star').setAttribute('aria-pressed',String(data.starred))
   if(data.entries)return showHistory(data.entries)
   if(data.report)return showReport(data.report,data.restored)
   try{
