@@ -47,7 +47,12 @@ async function run(){
     await new Promise(resolve=>setTimeout(resolve,100))
     assert.deepEqual(events,state==='saveError'?[]:state==='Unrecognized'?['saved']:['saved','close'])
   }
+  assert.match(script,/@version\s+0\.7\.1\b/)
   await setupBrowser('check','',url=>{runTab(url);return true},3000,undefined,'v5')
+  await assert.rejects(setupBrowser('check','',async url=>{
+    await fetch('http://127.0.0.1:'+url.split('=')[1],{method:'POST',headers:{'X-HDLBits':'1','X-HDLBits-Version':'0.7.0'}})
+    return true
+  },2000,undefined,'v5'),/需要更新/)
   await assert.rejects(setupBrowser('check','',async url=>{
     await fetch('http://127.0.0.1:'+url.split('=')[1],{method:'POST',headers:{'X-HDLBits':'1'}})
     return true

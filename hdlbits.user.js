@@ -5,13 +5,15 @@
 // @downloadURL  none
 // @updateURL    none
 // @match        https://hdlbits.01xz.net/wiki/*
-// @match        http://127.0.0.1/hdlbits-v7/*
+// @match        http://127.0.0.1/hdlbits-v8/*
 // @grant        GM_xmlhttpRequest
 // @grant        window.close
 // @connect      127.0.0.1
 // @run-at       document-start
 // @noframes
 // ==/UserScript==
+
+const scriptVersion='0.7.1'
 
 // Shared by the result iframe and the isolated browser. Only PNG data leaves the page.
 async function captureWaves(doc=document){
@@ -130,10 +132,11 @@ async function onlineHistory(job){
 if(typeof window==='undefined'&&typeof module!=='undefined'){
   module.exports=captureWaves
   module.exports.onlineHistory=onlineHistory
+  module.exports.scriptVersion=scriptVersion
 }
 else (async function () {
   if(location.hostname==='127.0.0.1'){
-    const key=/^\/hdlbits-v7\/([a-f0-9]{64})$/.exec(location.pathname)?.[1]
+    const key=/^\/hdlbits-v8\/([a-f0-9]{64})$/.exec(location.pathname)?.[1]
     if(key&&location.port)location.replace('https://hdlbits.01xz.net/wiki/step_one#hdlbits-check='+location.port+'/'+key)
     return
   }
@@ -143,7 +146,7 @@ else (async function () {
   let endpoint = 'http://127.0.0.1:'+match[2]
   function send(data) {
     return new Promise((resolve,reject) => GM_xmlhttpRequest({
-      url:endpoint,method:'POST',headers:{'Content-Type':'application/json','X-HDLBits':'1','X-HDLBits-Version':'0.7.0'},
+      url:endpoint,method:'POST',headers:{'Content-Type':'application/json','X-HDLBits':'1','X-HDLBits-Version':scriptVersion},
       data:JSON.stringify(data),anonymous:true,timeout:10000,
       onload:r=>r.status===200 ? resolve(JSON.parse(r.responseText)) : reject(Error('连接已过期或题号不匹配')),
       onerror:()=>reject(Error('无法连接 VS Code')),ontimeout:()=>reject(Error('连接超时'))

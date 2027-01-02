@@ -51,7 +51,7 @@ function activate(ctx){
     if(current?.key===key)page?.webview.postMessage({starred:stars().includes(key)})
   }
   function sendHistory(q){
-    if(page&&current===q)page.webview.postMessage({entries:submissions(root,q).map(({file,...entry})=>entry)})
+    if(page&&current===q)page.webview.postMessage({entries:submissions(root,q).map(({file,missingTime,...entry})=>entry)})
   }
   const passed=new Set(),failed=new Set()
   const progress=()=>({passed:[...passed],failed:[...failed]})
@@ -69,7 +69,7 @@ function activate(ctx){
     }
     changed.fire()
     chart?.webview.postMessage(progress())
-    if(calendar)return sendCalendar()
+    if(calendar?.visible)return sendCalendar()
   }
   function panel(type,title,preserveFocus=false){
     const p=W.createWebviewPanel('hdlbits.'+type,title,preserveFocus?{viewColumn:C.One,preserveFocus:true}:C.One,{enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[ctx.extensionUri]})
@@ -150,7 +150,7 @@ function activate(ctx){
       <section id="syncList" hidden>
         <b id="summary"></b>
         <p><button id="allRows">全选</button> <button id="successRows">只选通过</button> <button id="failedRows">只选未通过</button> <button id="missingRows">只选本地缺少</button> <button id="timeRows">只选待补时间</button> <button id="noneRows">清空</button></p>
-        <small>按题号、结果和代码内容去重。若官网代码已变，会另存为新记录。无法确认提交时间时只保留同步时间，不计入日历。使用油猴时请先更新脚本。</small>
+        <small>补时间前请核对上方账号，旧记录未保存账号信息。每类结果只能补最近一次同步的相同代码。官网代码有变化时会另存，只有同步时间的记录不计入日历。</small>
         <div class="scrollRows"><table><thead><tr><th>选择</th><th>题目</th><th>结果</th><th>官网次数</th><th>本地同类</th></tr></thead><tbody id="onlineRows"></tbody></table></div>
         <p><button class="primary" id="importRows">同步所选</button></p>
       </section>
@@ -254,11 +254,14 @@ function activate(ctx){
   function showCalendar(){
     if(!root)return welcome()
     if(calendar){
-      calendar.reveal(C.One)
-      return sendCalendar()
+      if(calendar.visible)return sendCalendar()
+      return calendar.reveal(C.One)
     }
     const p=calendar=panel('calendar','HDLBits · 练习日历')
     p.onDidDispose(()=>{if(calendar===p)calendar=undefined})
+    p.onDidChangeViewState(()=>{
+      if(calendar===p&&p.visible)return sendCalendar()
+    })
     render(p,`<div class="line">
         <h1>练习日历</h1>
         <select id="period" aria-label="统计时间范围"><option value="recent">最近 30 天</option></select>

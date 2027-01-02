@@ -20,7 +20,10 @@ const vscode={
         onDidReceiveMessage(fn){this.receive=fn},
         postMessage(data){this.data=data}
       }
-      return {webview,onDidDispose(fn){this.close=fn},dispose(){this.close()}}
+      const panel={webview,visible:true,onDidDispose(fn){this.close=fn},dispose(){this.close()},
+        onDidChangeViewState(fn){this.changed=fn}}
+      webview.visibility=visible=>{panel.visible=visible;return panel.changed({webviewPanel:panel})}
+      return panel
     },
     showTextDocument:()=>{},showErrorMessage:m=>assert.fail(m),
     showOpenDialog:async()=>[{fsPath:other}]
@@ -139,8 +142,11 @@ async function test(){
     await page.click('#star')
     await problem.receive(await page.evaluate(()=>window.msg))
     assert.equal(problem.data.starred,true)
+    await calendar.visibility(false)
     record('zero',9,'success',leap)
     await commands['hdlbits.refresh']()
+    assert.equal(calendar.data.days['2024-02-29'][0].count,1)
+    await calendar.visibility(true)
     assert.equal(calendar.data.days['2024-02-29'][0].count,2)
     await commands['hdlbits.setup']()
     assert.equal(tree.getTreeItem('starred').description,'0 题')

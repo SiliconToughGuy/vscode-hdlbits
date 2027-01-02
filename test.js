@@ -60,6 +60,8 @@ async function run(){
   const verified=await setupBrowser('auto',script,async url=>{
     if(!landing){
       landing=new URL(url)
+      assert(!landing.pathname.startsWith('/hdlbits-v7/'),'the old userscript must ignore the upgrade page')
+      assert(script.includes('http://127.0.0.1/'+landing.pathname.split('/')[1]+'/*'))
       assert.match(await (await fetch(url)).text(),/等待脚本启用/)
     }else{
       assert.equal(await (await fetch(url)).text(),script)

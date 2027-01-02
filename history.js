@@ -4,7 +4,7 @@ const http=require('node:http')
 const {randomBytes,createHash}=require('node:crypto')
 const {setTimeout:wait}=require('node:timers/promises')
 const {launch,openQuestion}=require('./session')
-const {onlineHistory}=require('./hdlbits.user.js')
+const {onlineHistory,scriptVersion}=require('./hdlbits.user.js')
 const {questions}=require('./data.json')
 const bySlug=new Map(questions.map(q=>[q.slug,q]))
 const judged=new Set(['success','failed','incorrect','compile_error','simulation_error'])
@@ -21,7 +21,7 @@ function metadata(raw){
   const status=/^status:\s*["']?([\w-]+)/m.exec(meta)?.[1]||'unknown'
   const submitted=Date.parse(/^submitted_at:[ \t]*["']?([^"'\r\n]+)/m.exec(meta)?.[1])||0
   const synced=Date.parse(/^synced_at:[ \t]*["']?([^"'\r\n]+)/m.exec(meta)?.[1])||0
-  return {status,submitted,synced}
+  return {status,submitted,synced,missingTime:!/^submitted_at:/m.test(meta)}
 }
 async function practiceDays(root){
   const days={}
@@ -55,22 +55,31 @@ function submissions(root,q){
   for(const file of files(root,q)){
     let raw
     try{raw=fs.readFileSync(file,'utf8')}catch{continue}
-    const {status,submitted,synced}=metadata(raw)
+    const {status,submitted,synced,missingTime}=metadata(raw)
     const code=/^(`{3,})(?:verilog|systemverilog|sv|v)[ \t]*\r?\n([\s\S]*?)^\1[ \t]*\r?$/mi.exec(raw)?.[2]?.replace(/\r?\n$/,'')
     if(code===undefined)continue
     const source=synced?'官网同步':path.dirname(file)===path.join(root,'笔记')?'笔记':'本地提交'
-    entries.push({id:hash(file+'\n'+raw),file,status,code,time:submitted||synced,submitted,synced,source})
+    entries.push({id:hash(file+'\n'+raw),file,status,code,time:submitted||synced,submitted,synced,missingTime,source})
   }
   return entries.sort((a,b)=>b.time-a.time)
 }
+function onlineFile(root,q,kind,digest){
+  return path.join(root,'submissions',q.key,'online-'+digest.slice(0,24)+'-'+kind+'.md')
+}
 function localRecords(root,q){
-  const records=new Map()
-  for(const record of submissions(root,q)){
-    const {code,status}=record
-    if(judged.has(status)&&code)
-      records.set((status==='success'?'success':'failed')+'-'+hash(code),record)
+  const records=[]
+  for(const {id,file,code,status,synced,missingTime} of submissions(root,q)){
+    if(!judged.has(status)||!code)continue
+    const kind=status==='success'?'success':'failed'
+    const digest=hash(code)
+    const imported=!!synced&&file===onlineFile(root,q,kind,digest)
+    records.push({id,kind,digest,imported,synced,missingTime})
   }
   return records
+}
+function latestImport(records){
+  // Each online slot exposes just one snapshot, even if older imports are still on disk.
+  return records.filter(r=>r.imported).sort((a,b)=>b.synced-a.synced)[0]
 }
 function preview(root,stats){
   if(typeof stats.account!=='string'||!stats.account||!Array.isArray(stats.rows))throw Error('官网账号或统计表无效。')
@@ -81,9 +90,9 @@ function preview(root,stats){
     const local=localRecords(root,q)
     for(const kind of ['success','failed']){
       if(!Number.isSafeInteger(row[kind])||row[kind]<1)continue
-      const matches=[...local].filter(([key])=>key.startsWith(kind+'-'))
+      const matches=local.filter(record=>record.kind===kind)
       rows.push({id:q.key+'-'+kind,slug:q.slug,kind,title:q.title,attempts:row[kind],local:matches.length>0,
-        needsTime:matches.some(([,record])=>record.synced&&!record.submitted)})
+        needsTime:!!latestImport(matches)?.missingTime})
     }
   }
   return {account:stats.account,rows}
@@ -94,20 +103,22 @@ function saveRecord(root,job,result){
   if(!q||typeof code!=='string'||!code.trim()||code.length>1000000)throw Error('无可用代码')
   const digest=hash(code)
   const dir=path.join(root,'submissions',q.key)
-  const file=path.join(dir,'online-'+digest.slice(0,24)+'-'+job.kind+'.md')
+  const file=onlineFile(root,q,job.kind,digest)
   const seconds=result.times?.[job.kind]
   const submitted=Number.isSafeInteger(seconds)&&seconds>=1000000000&&seconds*1000<=Date.now()?seconds*1000:0
   const stamp=submitted?'submitted_at: '+new Date(submitted).toISOString():''
-  const existing=localRecords(root,q).get(job.kind+'-'+digest)
-  if(existing){
-    // Only enrich the original matching import. A later resubmission cannot date an older copy.
-    if(!submitted||existing.file!==file||existing.submitted||!existing.synced||submitted>existing.synced)return 'skipped'
+  const matches=localRecords(root,q).filter(record=>record.kind===job.kind)
+  if(matches.some(record=>record.digest===digest)){
+    // Local attempts may have identical code. Only update the matching online file.
+    const existing=latestImport(matches)
+    if(!submitted||!existing?.missingTime||existing.digest!==digest||submitted>existing.synced)return 'skipped'
     const raw=fs.readFileSync(file,'utf8')
-    if(hash(file+'\n'+raw)!==existing.id||/^submitted_at:/m.test(raw.split('---',2)[1]))return 'skipped'
+    if(hash(file+'\n'+raw)!==existing.id)return 'skipped'
     const updated=raw.replace(/^synced_at:/m,stamp+(raw.includes('\r\n')?'\r\n':'\n')+'synced_at:')
     const temp=file+'.'+randomBytes(6).toString('hex')+'.tmp'
     fs.writeFileSync(temp,updated,{flag:'wx'})
-    fs.renameSync(temp,file)
+    try{fs.renameSync(temp,file)}
+    catch(e){fs.rmSync(temp,{force:true});throw e}
     return 'updated'
   }
   fs.mkdirSync(dir,{recursive:true})
@@ -123,7 +134,7 @@ function legacyTransport(open,signal,exchange,importing){
   return new Promise((resolve,reject)=>{
     const token='/'+randomBytes(32).toString('hex')
     let timer,ended=false,handling=false
-    const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>stop(Error('油猴连接超时，请确认脚本已更新至 0.7.0 或更高版本。')),60000)}
+    const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>stop(Error('油猴连接超时，请在新手引导中更新油猴脚本。')),60000)}
     const cancel=()=>stop(Error('已停止同步'))
     function stop(err){
       if(ended)return
@@ -134,7 +145,11 @@ function legacyTransport(open,signal,exchange,importing){
       err?reject(err):resolve()
     }
     const server=http.createServer(async(req,res)=>{
-      if(handling||req.url!==token||req.method!=='POST'||req.headers['x-hdlbits-version']!=='0.7.0')return res.writeHead(403).end()
+      if(handling||req.url!==token||req.method!=='POST')return res.writeHead(403).end()
+      if(req.headers['x-hdlbits-version']!==scriptVersion){
+        res.writeHead(409).end()
+        return stop(Error('请在新手引导中更新油猴脚本，再同步官网提交时间。'))
+      }
       handling=true
       try{
         let raw=''

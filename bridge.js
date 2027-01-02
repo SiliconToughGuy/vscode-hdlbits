@@ -1,4 +1,5 @@
 const http = require('node:http')
+const {scriptVersion}=require('./hdlbits.user.js')
 const { randomBytes } = require('node:crypto')
 
 // A single, short-lived job. Only the paired tab can collect its source.
@@ -80,7 +81,8 @@ function setupBrowser(mode, source, launch, timeout = 120000, signal, worker) {
     const check=mode==='check'
     const key=randomBytes(32).toString('hex')
     const route='/'+key+(check?'':'/hdlbits.user.js')
-    const waiting='/hdlbits-v7/'+key
+    // Old scripts must ignore the waiting page until the update is installed.
+    const waiting='/hdlbits-v8/'+key
     const expires=Date.now()+timeout
     let served=false,closed=false
     const server=http.createServer((req,res)=>{
@@ -92,7 +94,7 @@ function setupBrowser(mode, source, launch, timeout = 120000, signal, worker) {
         return
       }
       if((auto||check)&&req.url==='/'+key&&req.method==='POST'&&req.headers['x-hdlbits']==='1'){
-        if(worker&&req.headers['x-hdlbits-version']!=='0.7.0'){
+        if(worker&&req.headers['x-hdlbits-version']!==scriptVersion){
           res.writeHead(409).end()
           if(check)finish(Object.assign(new Error('需要更新油猴脚本'),{timeout:true}))
           return
